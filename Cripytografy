@@ -1,0 +1,53 @@
+import os
+from cryptography.fernet import Fernet
+
+ARQUIVO_CHAVE = "segredo.key"
+
+
+def gerar_ou_carregar_chave():
+    """
+    Gera uma nova chave criptográfica se ela não existir,
+    ou carrega a chave já salva localmente.
+    """
+    if not os.path.exists(ARQUIVO_CHAVE):
+        chave = Fernet.generate_key()
+        with open(ARQUIVO_CHAVE, "wb") as arquivo:
+            arquivo.write(chave)
+        print(f"🔑 Nova chave gerada e salva em '{ARQUIVO_CHAVE}'.")
+    else:
+        with open(ARQUIVO_CHAVE, "rb") as arquivo:
+            chave = arquivo.read()
+        print(f"🔑 Chave carregada de '{ARQUIVO_CHAVE}'.")
+
+    return chave
+
+
+def criptografar_mensagem(mensagem, chave):
+    """
+    Recebe uma string e retorna o conteúdo criptografado em bytes.
+    """
+    fernet = Fernet(chave)
+    mensagem_bytes = mensagem.encode("utf-8")
+    return fernet.encrypt(mensagem_bytes)
+
+
+def descriptografar_mensagem(mensagem_criptografada, chave):
+    """
+    Recebe os bytes criptografados e restaura a string original.
+    """
+    fernet = Fernet(chave)
+    texto_bytes = fernet.decrypt(mensagem_criptografada)
+    return texto_bytes.decode("utf-8")
+
+
+if __name__ == "__main__":
+    chave_secreta = gerar_ou_carregar_chave()
+
+    mensagem_original = "Dados confidenciais da pesquisa: tempos_sono = [6.5, 7, 5, 8]"
+    print(f"\n📄 Original:       {mensagem_original}")
+
+    criptografada = criptografar_mensagem(mensagem_original, chave_secreta)
+    print(f"🔒 Criptografada:  {criptografada.decode('utf-8')}")
+
+    descriptografada = descriptografar_mensagem(criptografada, chave_secreta)
+    print(f"🔓 Descriptografada: {descriptografada}")
